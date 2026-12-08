@@ -1,0 +1,136 @@
+{
+  "station": "ACE10",
+  "camera_extrinsics": "ace10-scene.json; current cached station configuration",
+  "intrinsic_source": {
+    "matching": "RGB intrinsics were matched to the station by physical serial before export. This public preview uses role aliases."
+  },
+  "cameras": {
+    "front": {
+      "serial": "example-ace10-front",
+      "width_px": 640,
+      "height_px": 480,
+      "K": [
+        [
+          487.7907409667969,
+          0.0,
+          319.19671630859375
+        ],
+        [
+          0.0,
+          487.7907409667969,
+          213.5977783203125
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion_model": "opencv",
+      "distortion_coefficient_order": [
+        "k1",
+        "k2",
+        "p1",
+        "p2",
+        "k3"
+      ],
+      "D": [
+        0.07603704929351807,
+        -0.10384299606084824,
+        0.0007508127018809319,
+        -0.00047812750563025475,
+        0.0
+      ]
+    },
+    "wrist_left": {
+      "serial": "example-ace10-wrist-left",
+      "width_px": 640,
+      "height_px": 480,
+      "K": [
+        [
+          488.42864990234375,
+          0.0,
+          321.649169921875
+        ],
+        [
+          0.0,
+          488.42864990234375,
+          209.28988647460938
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion_model": "opencv",
+      "distortion_coefficient_order": [
+        "k1",
+        "k2",
+        "p1",
+        "p2",
+        "k3"
+      ],
+      "D": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "wrist_right": {
+      "serial": "example-ace10-wrist-right",
+      "width_px": 640,
+      "height_px": 480,
+      "K": [
+        [
+          487.96307373046875,
+          0.0,
+          326.0735168457031
+        ],
+        [
+          0.0,
+          487.96307373046875,
+          213.3645782470703
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "distortion_model": "opencv",
+      "distortion_coefficient_order": [
+        "k1",
+        "k2",
+        "p1",
+        "p2",
+        "k3"
+      ],
+      "D": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "board": {
+    "squares_xy": [
+      7,
+      5
+    ],
+    "square_m": 0.04,
+    "marker_m": 0.03,
+    "dictionary": "DICT_5X5_50",
+    "center_xy_left_base_m": [
+      0.37,
+      -0.3
+    ],
+    "top_offset_normal_m": 0.002,
+    "long_axis": "toward -Y projected onto the measured table",
+    "source": "Assumed tabletop location near the annotated region, not surveyed; board specification from sampler."
+  }
+}

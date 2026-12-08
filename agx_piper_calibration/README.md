@@ -42,3 +42,9 @@ excluded from Git.
 The workstation paths, camera serials, ROS namespaces, and CAN bindings in
 these scripts describe the deployed AgileX machine. Review them before using
 the programs on another system.
+
+## ACE PiPER-X stations
+
+See [the ACE three-camera workflow](ace_piperx/README.md) for configuration-based
+sampling, four explicit optical-frame transforms and an offline Viser preview
+of 24 paired poses around a shared board.

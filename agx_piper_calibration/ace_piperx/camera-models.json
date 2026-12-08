@@ -1,0 +1,263 @@
+{
+  "basis": "Configuration and hardware documentation, not a current USB enumeration. ACE1 roles follow ACE_Cap naming. No serials included.",
+  "stations": {
+    "ace1": {
+      "front": {
+        "model": "DaBai DC1",
+        "mount": "fixed",
+        "sdk": "ace"
+      },
+      "wrist_left": {
+        "model": "DaBai DC1",
+        "mount": "left arm link6",
+        "sdk": "ace"
+      },
+      "wrist_right": {
+        "model": "DaBai DC1",
+        "mount": "right arm link6",
+        "sdk": "ace"
+      }
+    },
+    "ace2": {
+      "front": {
+        "model": "DaBai DC1",
+        "mount": "fixed",
+        "sdk": "ace"
+      },
+      "wrist_left": {
+        "model": "DaBai DC1",
+        "mount": "left arm link6",
+        "sdk": "ace"
+      },
+      "wrist_right": {
+        "model": "DaBai DC1",
+        "mount": "right arm link6",
+        "sdk": "ace"
+      }
+    },
+    "ace3": {
+      "front": {
+        "model": "DaBai DC1",
+        "mount": "fixed",
+        "sdk": "orbbec"
+      },
+      "wrist_left": {
+        "model": "DaBai DC1",
+        "mount": "left arm link6",
+        "sdk": "orbbec"
+      },
+      "wrist_right": {
+        "model": "DaBai DC1",
+        "mount": "right arm link6",
+        "sdk": "orbbec"
+      }
+    },
+    "ace4": {
+      "front": {
+        "model": "DaBai DC1",
+        "mount": "fixed"
+      },
+      "wrist_left": {
+        "model": "DaBai DC1",
+        "mount": "left arm link6"
+      },
+      "wrist_right": {
+        "model": "DaBai DC1",
+        "mount": "right arm link6"
+      }
+    },
+    "ace5": {
+      "front": {
+        "model": "DaBai DC1",
+        "mount": "fixed",
+        "sdk": "orbbec"
+      },
+      "wrist_left": {
+        "model": "DaBai DC1",
+        "mount": "left arm link6",
+        "sdk": "orbbec"
+      },
+      "wrist_right": {
+        "model": "DaBai DC1",
+        "mount": "right arm link6",
+        "sdk": "orbbec"
+      }
+    },
+    "ace6": {
+      "front": {
+        "model": "DaBai DC1",
+        "mount": "fixed",
+        "sdk": "orbbec"
+      },
+      "wrist_left": {
+        "model": "DaBai DC1",
+        "mount": "left arm link6",
+        "sdk": "orbbec"
+      },
+      "wrist_right": {
+        "model": "DaBai DC1",
+        "mount": "right arm link6",
+        "sdk": "orbbec"
+      }
+    },
+    "ace7": {
+      "front": {
+        "model": "DaBai DC1",
+        "mount": "fixed",
+        "sdk": "ace"
+      },
+      "wrist_left": {
+        "model": "DaBai DC1",
+        "mount": "left arm link6",
+        "sdk": "ace"
+      },
+      "wrist_right": {
+        "model": "DaBai DC1",
+        "mount": "right arm link6",
+        "sdk": "ace"
+      }
+    },
+    "ace8": {
+      "front": {
+        "model": "DaBai DC1",
+        "mount": "fixed",
+        "sdk": "ace"
+      },
+      "wrist_left": {
+        "model": "DaBai DC1",
+        "mount": "left arm link6",
+        "sdk": "ace"
+      },
+      "wrist_right": {
+        "model": "DaBai DC1",
+        "mount": "right arm link6",
+        "sdk": "ace"
+      }
+    },
+    "ace9": {
+      "front": {
+        "model": "DaBai DC1",
+        "mount": "fixed",
+        "sdk": "ace"
+      },
+      "wrist_left": {
+        "model": "DaBai DC1",
+        "mount": "left arm link6",
+        "sdk": "ace"
+      },
+      "wrist_right": {
+        "model": "DaBai DC1",
+        "mount": "right arm link6",
+        "sdk": "ace"
+      }
+    },
+    "ace10": {
+      "front": {
+        "model": "DaBai DC1",
+        "mount": "fixed",
+        "sdk": "orbbec"
+      },
+      "wrist_left": {
+        "model": "DaBai DC1",
+        "mount": "left arm link6",
+        "sdk": "orbbec"
+      },
+      "wrist_right": {
+        "model": "DaBai DC1",
+        "mount": "right arm link6",
+        "sdk": "orbbec"
+      }
+    },
+    "ace11": {
+      "front": {
+        "model": "RealSense D455",
+        "mount": "fixed",
+        "sdk": "realsense"
+      },
+      "wrist_left": {
+        "model": "RealSense D435",
+        "mount": "left arm link6",
+        "sdk": "realsense"
+      },
+      "wrist_right": {
+        "model": "RealSense D435",
+        "mount": "right arm link6",
+        "sdk": "realsense"
+      }
+    },
+    "ace12": {
+      "front": {
+        "model": "RealSense D455",
+        "mount": "fixed",
+        "sdk": "realsense"
+      },
+      "wrist_left": {
+        "model": "RealSense D435I",
+        "mount": "left arm link6",
+        "sdk": "realsense"
+      },
+      "wrist_right": {
+        "model": "RealSense D435I",
+        "mount": "right arm link6",
+        "sdk": "realsense"
+      }
+    },
+    "ace13": {
+      "front": {
+        "model": "DaBai DC1",
+        "mount": "fixed",
+        "sdk": "orbbec"
+      },
+      "wrist_left": {
+        "model": "DaBai DC1",
+        "mount": "left arm link6",
+        "sdk": "orbbec"
+      },
+      "wrist_right": {
+        "model": "DaBai DC1",
+        "mount": "right arm link6",
+        "sdk": "orbbec"
+      }
+    },
+    "ace14": {
+      "status": "unknown"
+    },
+    "ace15": {
+      "front": {
+        "model": "DaBai DC1",
+        "mount": "fixed",
+        "sdk": "orbbec"
+      },
+      "wrist_left": {
+        "model": "DaBai DC1",
+        "mount": "left arm link6",
+        "sdk": "orbbec"
+      },
+      "wrist_right": {
+        "model": "DaBai DC1",
+        "mount": "right arm link6",
+        "sdk": "orbbec"
+      }
+    },
+    "ace16": {
+      "status": "unknown"
+    },
+    "ace17": {
+      "front": {
+        "model": "DaBai DC1",
+        "mount": "fixed",
+        "sdk": "orbbec"
+      },
+      "wrist_left": {
+        "model": "DaBai DC1",
+        "mount": "left arm link6",
+        "sdk": "orbbec"
+      },
+      "wrist_right": {
+        "model": "DaBai DC1",
+        "mount": "right arm link6",
+        "sdk": "orbbec"
+      }
+    }
+  }
+}
