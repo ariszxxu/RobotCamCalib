@@ -112,9 +112,18 @@ def reprojection(T, view):
 def read_arm(session, arm, plan, corners):
     rows=[]; rejected=[]
     wrist='wrist_'+arm
-    for path in sorted((session/'samples'/arm).glob('*/sample.json')):
+    paired=plan.get('sample_schema')=='ace_paired_capture_v1'
+    directory=session/'samples'/('paired' if paired else arm)
+    paths=sorted(directory.glob('*/sample.json'))
+    if paired and len(paths)!=plan['minimum_accepted_per_arm']:
+        raise ValueError('Incomplete paired session: number of committed triplets does not match plan')
+    for index,path in enumerate(paths):
         d=json.loads(path.read_text())
-        if d['active_arm']!=arm or d['split'] not in ('train','holdout'):
+        if paired and (d.get('schema')!=plan['sample_schema'] or d.get('active_arms')!=['left','right']
+                       or set(d['camera'])!={'front','wrist_left','wrist_right'}
+                       or d.get('sample_id')!=index+1 or d.get('pose_id')!=plan['capture_pose_ids'][index]):
+            raise ValueError(f'{path}: invalid paired sample identity or missing camera')
+        if (not paired and d['active_arm']!=arm) or d['split'] not in ('train','holdout'):
             raise ValueError(f'{path}: arm/split mismatch')
         views={}
         for role in ('front',wrist):

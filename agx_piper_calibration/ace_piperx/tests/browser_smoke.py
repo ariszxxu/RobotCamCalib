@@ -15,13 +15,13 @@ def main():
             errors = []
             page.on('pageerror', lambda error: errors.append(str(error)))
             page.goto(f'http://127.0.0.1:{args.port}/')
-            page.get_by_text('拍摄姿态 01 / 24', exact=True).wait_for()
+            page.get_by_text('拍摄姿态 01 / 40', exact=True).wait_for()
             target = page.get_by_role('slider').first
             target.focus()
             target.press('ArrowRight')
-            page.get_by_text('拍摄姿态 02 / 24', exact=True).wait_for()
+            page.get_by_text('拍摄姿态 02 / 40', exact=True).wait_for()
             target.press('Home')
-            page.get_by_text('拍摄姿态 01 / 24', exact=True).wait_for()
+            page.get_by_text('拍摄姿态 01 / 40', exact=True).wait_for()
             page.get_by_text('障碍盒检查', exact=True).click()
             page.get_by_text('启用虚拟障碍盒', exact=True).click()
             page.get_by_text('负值表示包围盒重叠。',exact=False).wait_for()

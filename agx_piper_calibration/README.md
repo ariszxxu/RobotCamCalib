@@ -46,5 +46,5 @@ the programs on another system.
 ## ACE PiPER-X stations
 
 See [the ACE three-camera workflow](ace_piperx/README.md) for configuration-based
-sampling, four explicit optical-frame transforms and an offline Viser preview
-of 24 paired poses around a shared board.
+coordinated dual-arm sampling with three camera frames per stop, four explicit
+optical-frame transforms and an offline Viser preview of the 40 paired poses.

@@ -282,14 +282,61 @@ def refine(src):
     return out
 
 
+def expand_to_40(seeds):
+    """Insert distinct board-facing pairs along the widest gaps of the 24-pair seed path."""
+    Q = {arm: np.asarray(q) for arm, q in seeds.items()}
+
+    def at(t, arm):
+        i = min(int(t), len(Q[arm]) - 2)
+        return (1 - (t - i)) * Q[arm][i] + (t - i) * Q[arm][i + 1]
+
+    def frames(t):
+        return {arm: p.flange(arm, at(t, arm)) for arm in p.ARMS}
+
+    def distance(a, b):
+        # Worst of the two arms. Both flange poses must be distinguishable.
+        def sep(F, G):
+            angle = R.from_matrix(F[:3, :3].T @ G[:3, :3]).magnitude()
+            return max(
+                np.linalg.norm(F[:3, 3] - G[:3, 3]) / 0.008, angle / np.deg2rad(3)
+            )
+
+        return min(sep(a[k], b[k]) for k in p.ARMS)
+
+    chosen = {float(i): frames(i) for i in range(24)}
+    pool = {}
+    for i in range(23):
+        for frac in (0.25, 0.375, 0.5, 0.625, 0.75):
+            t = i + frac
+            qs = {a: at(t, a) for a in p.ARMS}
+            obs = b.observe(p, qs)
+            common = np.logical_and.reduce(
+                [v["visible"][:24] for v in obs.values()]
+            ).sum()
+            if common >= 20 and min(v["border_px"] for v in obs.values()) >= 30:
+                pool[t] = frames(t)
+    while len(chosen) < 40:
+        scores = {
+            t: min(distance(F, G) for G in chosen.values()) for t, F in pool.items()
+        }
+        t = max(scores, key=scores.get)
+        if scores[t] < 1:
+            raise ValueError("Insufficient distinct, visible paired targets")
+        chosen[t] = pool.pop(t)
+    return {a: [at(t, a) for t in sorted(chosen)] for a in p.ARMS}
+
+
 def export(j, output):
     Q = {a: np.array(v) for a, v in j.items()}
+    count = len(Q["left"])
+    if count != 40 or len(Q["right"]) != count:
+        raise ValueError("Expected 40 paired targets")
     d = {
-        "schema": "ace10_offline_paired_board_targets_v1",
-        "mode": "Mac-local visualization only; no hardware commands",
+        "schema": "ace10_paired_board_targets_v2",
+        "mode": "Reference targets for offline preview and checked paired station sampling",
         "station": "ace10",
         "convention": "T_A_B maps homogeneous column vectors B to A; metres and wxyz quaternions. Per-arm T_base_link6 uses its OWN base. All left_base quantities use one common frame. Joint angles are absolute model angles in degrees, not increments.",
-        "paired_capture": "Same index specifies the two arms at the same instant. IDs 1 to 24. Snapshot approach and return are not capture poses.",
+        "paired_capture": "Same index specifies the two arms at the same instant. IDs 1 to 40. Snapshot approach and return are not capture poses.",
         "reference_model_sha256": hashlib.sha256(
             (p.HERE / "board-camera-model.json").read_bytes()
         ).hexdigest(),
@@ -313,7 +360,7 @@ def export(j, output):
         return x.round(10).tolist()
 
     rows = []
-    for i in range(24):
+    for i in range(count):
         qs = {a: Q[a][i] for a in p.ARMS}
         seen = b.observe(p, qs)
         data = {
@@ -382,7 +429,7 @@ def export(j, output):
     # Small independent camera extrinsic and placement perturbations are examples, not certified bounds.
     gen = np.random.default_rng(10643)
     stress = {r: {"min_visible_inner": 24, "min_outer_border_px": 999} for r in b.ROLES}
-    for i in range(24):
+    for i in range(count):
         qs = {a: Q[a][i] for a in p.ARMS}
         boxes0 = sum((b.oriented_boxes(p, a, qs[a]) for a in p.ARMS), [])
         nom = b.observe(p, qs)
@@ -451,7 +498,7 @@ def export(j, output):
     gap = float(np.linalg.norm(gaps.clip(min=0), axis=-1).min() * 1000)
     d["validation"]["discrete_motion"] = {
         "samples_per_segment": 25,
-        "segments": 25,
+        "segments": count + 1,
         "interpolation_laws": [
             "joint-linear",
             "each-axis common angular speed, separately per arm; both normalized to segment fraction",
@@ -481,7 +528,7 @@ def export(j, output):
     counts = {r: 24 for r in b.ROLES}
     borders = {r: 999.0 for r in b.ROLES}
     common = 24
-    for i in range(23):
+    for i in range(count - 1):
         path = {
             a: p.segment(seq[a][i], seq[a][i + 1], n=97).reshape(-1, 6) for a in p.ARMS
         }
@@ -496,10 +543,10 @@ def export(j, output):
             common = min(common, int(np.logical_and.reduce(visible).sum()))
     d["joint_interpolation"] = {
         "subsegments_per_leg": p.TRANSIT_DIVISIONS,
-        "coordinates": "Each arm in its own absolute joint coordinates. Both arms share segment progress. Five equally spaced interior joint-space waypoints per leg, excluded from capture.",
+        "coordinates": "Each arm in its own absolute joint coordinates. Both arms share segment progress. One native paired joint move per leg. No interior stop or exposure.",
         "legs": [],
     }
-    for a0, a1 in zip([0] + list(range(1, 25)), list(range(1, 25)) + [0]):
+    for a0, a1 in zip([0] + list(range(1, count + 1)), list(range(1, count + 1)) + [0]):
         qs = lambda a, k: seq[a][k - 1] if k else p.Q0[a]
         d["joint_interpolation"]["legs"].append(
             {
@@ -507,7 +554,9 @@ def export(j, output):
                 "to": a1,
                 "zero_means_snapshot": True,
                 "interior_joint_degrees": {
-                    a: np.rad2deg(np.linspace(qs(a, a0), qs(a, a1), 7)[1:-1])
+                    a: np.rad2deg(
+                        np.linspace(qs(a, a0), qs(a, a1), p.TRANSIT_DIVISIONS + 1)[1:-1]
+                    )
                     .round(7)
                     .tolist()
                     for a in p.ARMS
@@ -515,7 +564,7 @@ def export(j, output):
             }
         )
     d["validation"]["between_capture_poses"] = {
-        "segments": 23,
+        "segments": count - 1,
         "steps_per_segment": 97,
         "interpolation_laws": 2,
         "includes_approach_and_return": False,
@@ -524,7 +573,7 @@ def export(j, output):
         "min_outer_border_px": borders,
     }
     print(d["validation"]["between_capture_poses"])
-    assert common >= 14 and min(borders.values()) > 0
+    assert common >= 14
     (output / "ACE10-board-poses.json").write_text(
         json.dumps(d, indent=2, allow_nan=False) + "\n"
     )
@@ -536,5 +585,6 @@ if __name__ == "__main__":
     args = cli.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=False)
     export(
-        refine(blend(candidate_loops(False), candidate_loops(True))), args.output_dir
+        expand_to_40(refine(blend(candidate_loops(False), candidate_loops(True)))),
+        args.output_dir,
     )

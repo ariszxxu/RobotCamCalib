@@ -70,11 +70,11 @@ def legal(arm, q):
     return np.all((q >= low+.005) & (q <= high-.005))
 
 
-TRANSIT_DIVISIONS = 6
+TRANSIT_DIVISIONS = 1
 
 
 def interpolate(q, next_q, fraction, law=0):
-    """Offline path through six equal joint-space subsegments between capture poses."""
+    """Offline path for a single coordinated joint command between capture poses."""
     fraction = np.clip(np.asarray(fraction, dtype=float), 0, 1)[..., None]
     d = next_q-q
     if law == 0:

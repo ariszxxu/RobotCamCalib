@@ -59,7 +59,8 @@ def main(p):
     if any(bg.CAM_MODELS[r]['serial']!=p.DATA['cameras'][r]['serial'] for r in ROLES):
         raise ValueError('Camera serial mismatch between station and RGB projection models')
     Q={a:np.deg2rad([row['arms'][a]['joints_deg'] for row in config['poses']]) for a in p.ARMS}
-    assert all(q.shape==(24,6) for q in Q.values())
+    count=len(config["poses"])
+    assert count>=2 and all(q.shape==(count,6) for q in Q.values())
     for a,values in Q.items():
         for i,q in enumerate(values):
             f=p.flange(a,q)
@@ -97,9 +98,9 @@ def main(p):
         rays[role]=s.add_line_segments('/axes/'+role,np.zeros((1,2,3)),COLORS[role],thickness=1.6,thickness_units="screen")
     sampled={a:p.flange(a,Q[a]) for a in p.ARMS}
     names=('夹爪尖端 TCP','腕相机光心','link6 法兰')
-    # Segment zero is the approach from the station snapshot. Segment 24 is the return.
+    # Segment zero is the approach from the station snapshot. The last segment is the return.
     paths={a:np.array([p.segment(x,y) for x,y in zip(np.vstack([p.Q0[a],Q[a]]),np.vstack([Q[a],p.Q0[a]]))]) for a in p.ARMS}
-    path_bounds={a:p.motion_boxes(a,paths[a].reshape(-1,6)).reshape(25,2,25,-1,2,3) for a in p.ARMS}
+    path_bounds={a:p.motion_boxes(a,paths[a].reshape(-1,6)).reshape(count+1,2,25,-1,2,3) for a in p.ARMS}
     dots={};lines={};num_anchor={};nums={}
     for a in p.ARMS:
         dots[a]=s.add_point_cloud('/route/'+a+'/points',p.tcp_xyz(a,sampled[a]),p.PALETTE[a],point_size=.0065,point_shape='circle')
@@ -107,7 +108,7 @@ def main(p):
         num_anchor[a]=s.add_frame('/route/'+a+'/numbers',show_axes=False,visible=False)
         nums[a]=[s.add_label('/route/'+a+'/numbers/'+str(i),f'{i:02d}',position=pt,font_screen_scale=.55) for i,pt in enumerate(p.tcp_xyz(a,sampled[a]),1)]
     g.add_markdown('## ACE10 · 三相机共同视野\n青色为左腕，橙色为右腕，蓝色为固定前视。细线是相机实际光轴。')
-    target=g.add_slider('双臂配对姿态',min=1,max=25,step=1,initial_value=1,hint='1–24 为拍摄姿态。25 为返回历史起点，仅供检查。')
+    target=g.add_slider('双臂配对姿态',min=1,max=count+1,step=1,initial_value=1,hint=f'1–{count} 为拍摄姿态。末项为返回起点。')
     along=g.add_slider('至目标的行程 (%)',0,100,1,100)
     tracked=g.add_dropdown('轨迹参考点',names)
     summary=g.add_markdown('')
@@ -122,7 +123,7 @@ def main(p):
         showaxis=g.add_checkbox('显示相机光轴',True); numbers=g.add_checkbox('显示全部点号',False)
         transfers=g.add_checkbox('显示接近和返程轨迹',False)
         interp=g.add_dropdown('模拟关节插值',('同步到达','各轴等速'))
-        g.add_markdown('每段按关节角等分为 6 小段。中间点只用于过渡，不计入 24 个采样姿态。')
+        g.add_markdown('每段对应一次双臂联合运动命令。仅在双臂均已停稳的目标姿态拍摄。')
     with g.add_folder('当前双臂目标与外参',expand_by_default=False):
         detail=g.add_markdown('')
         g.add_markdown('硬编码 JSON 保存各臂自己的 base ← link6、关节角以及公共坐标下的腕相机位姿。前视和腕相机的四组参考外参见 ACE10-reference-extrinsics.json。')
@@ -154,7 +155,7 @@ def main(p):
                 if last!=(law,tracked.value,transfers.value):
                     xyz=p.shown_points(tracked.value,a,sampled[a]);dots[a].points=xyz
                     for label,pt in zip(nums[a],xyz):label.position=pt
-                    path=paths[a][:,law] if transfers.value else paths[a][1:24,law]
+                    path=paths[a][:,law] if transfers.value else paths[a][1:count,law]
                     xyz=p.shown_points(tracked.value,a,p.flange(a,path))
                     lines[a].points=np.stack((xyz[:,:-1],xyz[:,1:]),axis=2).reshape(-1,2,3)
             last=(law,tracked.value,transfers.value)
@@ -176,17 +177,17 @@ def main(p):
                 screen.image=panel
             else:
                 screen.image=tiles[next(r for r in ROLES if NAMES[r]==projection_mode.value)]
-            phase='返程 · 非拍摄点' if i==24 else (f'拍摄姿态 {i+1:02d} / 24' if t==1 else '接近途中 · 非拍摄点' if i==0 else '姿态过渡 · 非拍摄点')
+            phase='返程 · 非拍摄点' if i==count else (f'拍摄姿态 {i+1:02d} / {count}' if t==1 else '接近途中 · 非拍摄点' if i==0 else '姿态过渡 · 非拍摄点')
             summary.content='**'+phase+'**\n\n'+'\n\n'.join(out)
             detail.content='\n\n'.join(texts)
     def check(_=None):
         box.visible=active.value;box.position=ctr.value;box.dimensions=size.value
-        if not active.value:clearance.content='输入现场物体尺寸，可检查两臂从起点到 24 个姿态及返程的离散路径。';return
+        if not active.value:clearance.content='输入现场物体尺寸，可检查两臂从起点到 40 个姿态及返程的离散路径。';return
         parts=[]
         for a in p.ARMS:
             gap=p.signed_box_gaps(path_bounds[a],np.array(ctr.value),np.array(size.value))
             j,law,t,k=np.unravel_index(gap.argmin(),gap.shape)
-            phase='返程' if j==24 else f'至 {j+1:02d}'
+            phase='返程' if j==count else f'至 {j+1:02d}'
             parts.append(f"{'左臂' if a=='left' else '右臂'}　{phase}　{(p.LINKS+['相机'])[k]}　**{gap.min()*1000:.1f} mm**")
         clearance.content='\n\n'.join(parts)+'\n\n负值表示包围盒重叠。'
     for widget in (target,along,tracked,shift_in,showaxis,numbers,transfers,interp,projection_mode):widget.on_update(draw)

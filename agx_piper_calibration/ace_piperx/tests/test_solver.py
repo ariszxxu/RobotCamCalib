@@ -56,11 +56,11 @@ class FourTransformTest(unittest.TestCase):
                 sign = 1 - 2 * side_idx
                 X = tf([0.13, -0.17, sign * 0.16], [0.012, -0.071, 0.046])
                 Y = tf([1.1, -0.09, 0.31 * sign], [0.10, 0.23 * sign, 0.65])
-                F = tf([0.37, -0.25, 0.08], [-0.143 + side_idx * 0.02, -0.11, 0.75])
+                F = tf([0.37, -0.25, 0.08], [-0.143, -0.11, 0.75])
                 expected[f"T_{side}_link6_{side}_wrist_optical"] = X
                 expected[f"T_front_optical_{side}_base"] = Y
-                for i in range(24):
-                    a = i * np.pi / 12
+                for i in range(40):
+                    a = i * np.pi / 20
                     W = tf(
                         [
                             0.29 * np.cos(a) + 0.11,
@@ -124,8 +124,25 @@ class FourTransformTest(unittest.TestCase):
                 print(n, "translation error mm", mm, "rot deg", deg)
                 assert mm < 0.001 and deg < 0.001
             print(d["diagnostics"])
+            # Convert the same observations to native triplets. A physical front camera
+            # and board are shared; its observation is stored only once.
+            plan=json.loads((root/'plan.json').read_text())
+            plan.update(sample_schema="ace_paired_capture_v1",minimum_accepted_per_arm=40,
+                        capture_pose_ids=list(range(1,41)))
+            (root/'plan.json').write_text(json.dumps(plan))
+            for i in range(40):
+                old={a:json.loads((root/'samples'/a/f"{i:04d}"/'sample.json').read_text()) for a in ('left','right')}
+                cams=dict(old['left']['camera'],wrist_right=old['right']['camera']['wrist_right'])
+                folder=root/'samples'/'paired'/f"{i+1:04d}";folder.mkdir(parents=True)
+                (folder/'sample.json').write_text(json.dumps(dict(schema="ace_paired_capture_v1",
+                    sample_id=i+1,pose_id=i+1,active_arms=['left','right'],split=old['left']['split'],camera=cams)))
+            paired_result=calibrate(root)
+            for key in expected:np.testing.assert_allclose(d['transforms'][key],paired_result['transforms'][key],atol=1e-10)
+            for arm in ('left','right'):
+                self.assertEqual(paired_result['diagnostics'][arm]['train_views'],30)
+                self.assertEqual(paired_result['diagnostics'][arm]['holdout_views'],10)
             # The fitter should be independent of holdouts. Perturb one held-out FK by 9 mm.
-            path = root / "samples/left/0003/sample.json"
+            path = root / "samples/paired/0004/sample.json"
             row = json.loads(path.read_text())
             row["camera"]["wrist_left"]["T_base_link6_m"]["left"][0][3] += 0.009
             path.write_text(json.dumps(row))

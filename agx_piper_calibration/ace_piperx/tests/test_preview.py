@@ -21,8 +21,8 @@ class PreviewTest(unittest.TestCase):
         snapshot = json.loads((SCENE / "ACE10-board-poses.json").read_text())
         with (SCENE / "ACE10-targets.csv").open() as stream:
             csv_rows = {(int(row["paired_pose_id"]), row["arm"]): row for row in csv.DictReader(stream)}
-        self.assertEqual(len(csv_rows), 48)
-        self.assertEqual([pose["id"] for pose in snapshot["poses"]], list(range(1, 25)))
+        self.assertEqual(len(csv_rows), 80)
+        self.assertEqual([pose["id"] for pose in snapshot["poses"]], list(range(1, 41)))
         for pose in snapshot["poses"]:
             states = {}
             for arm, item in pose["arms"].items():
@@ -50,5 +50,21 @@ class PreviewTest(unittest.TestCase):
                                        "--repo", tmp, "--station", "demo"], check=True, capture_output=True, text=True)
                 plan = json.loads(proc.stdout)
                 self.assertEqual(plan["cameras"]["wrist_left"]["model"], model)
-                self.assertEqual(plan["minimum_accepted_per_arm"], 24)
+                self.assertEqual(plan["minimum_accepted_per_arm"], 40)
                 self.assertEqual(list(Path(tmp).iterdir()), [stations])
+
+
+    def test_ace10_default_loads_exact_viewer_targets(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            stations=Path(tmp)/"stations";stations.mkdir()
+            (stations/"ace10.json").write_text(json.dumps({"station":"ace10","cameras":{
+                r:{"serial":r,"sdk":"orbbec","model":"DaBai DC1"} for r in geometry.ROLES}}))
+            run=subprocess.run([sys.executable,str(ROOT/"ace_calibration_sample.py"),"--repo",tmp,
+                                "--station","ace10"],capture_output=True,text=True,check=True)
+            plan=json.loads(run.stdout)
+            self.assertEqual(plan["target_coordinates"],"absolute")
+            self.assertEqual(plan["required_paired_samples"],40)
+            self.assertEqual(plan["capture_pose_ids"],list(range(1,41)))
+            rows=json.loads((SCENE/"ACE10-board-poses.json").read_text())["poses"]
+            for goals,row in zip(plan["paired_targets_deg"],rows):
+                self.assertEqual(goals,{a:row["arms"][a]["joints_deg"] for a in preview.ARMS})
